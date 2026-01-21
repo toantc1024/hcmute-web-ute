@@ -1,0 +1,5213 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "HCMUTE Website Backend API Documentation",
+    "description": "HCMUTE Website Backend API Documentation",
+    "version": "v1.1.0"
+  },
+  "servers": [
+    { "url": "http://localhost:8080", "description": "Development Server" }
+  ],
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/api/v1/admin/tags/{id}": {
+      "get": {
+        "tags": ["admin-tag-controller"],
+        "summary": "Get tag by ID",
+        "description": "Get tag details by its ID.",
+        "operationId": "getTagById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved tag details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TagDto" }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" },
+          "404": { "description": "Tag not found" }
+        }
+      },
+      "put": {
+        "tags": ["admin-tag-controller"],
+        "summary": "Update tag by ID",
+        "description": "Update tag details.",
+        "operationId": "updateTagById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateTagRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully updated tag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "400": { "description": "Invalid request payload" },
+          "403": { "description": "Access denied" },
+          "404": { "description": "Tag not found" }
+        }
+      },
+      "delete": {
+        "tags": ["admin-tag-controller"],
+        "summary": "Delete tag by ID",
+        "description": "Delete a tag.",
+        "operationId": "deleteTagById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" },
+          "404": { "description": "Tag not found" },
+          "200": {
+            "description": "Successfully deleted tag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}": {
+      "get": {
+        "tags": ["admin-post-controller"],
+        "summary": "Get post by ID",
+        "description": "Get full details of a post by its ID.",
+        "operationId": "getPostById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved post",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PostDto" }
+              }
+            }
+          },
+          "404": { "description": "Post not found" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" }
+        }
+      },
+      "put": {
+        "tags": ["admin-post-controller"],
+        "summary": "Update post (Draft)",
+        "description": "Update content of a **DRAFT** or **REJECTED** post.\n\n**Audience:**\n- **Managers (Editor/Leader/Admin):** Can edit any DRAFT/REJECTED post in their unit.\n- **Logic:** Standard update. Status remains unchanged.\n",
+        "operationId": "updatePostById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdatePostRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": { "description": "Post not found" },
+          "401": { "description": "Authentication required" },
+          "400": {
+            "description": "Invalid request or status (Must be DRAFT/REJECTED)"
+          },
+          "403": { "description": "Access denied" },
+          "200": {
+            "description": "Successfully updated post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["admin-post-controller"],
+        "summary": "Delete post",
+        "description": "Delete a post",
+        "operationId": "deletePostById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Post not found" },
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully deleted post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/review-content": {
+      "put": {
+        "tags": ["admin-post-controller"],
+        "summary": "Update post (Reviewer)",
+        "description": "Update content during the review process.\n\n**Audience:**\n- **Reviewers (Editor/Leader):** Can edit content while the post is **PENDING** or **APPROVED_BY_LOWER_LEVEL**.\n- **Constraint:** User must be explicitly assigned as a reviewer for this post.\n",
+        "operationId": "updatePostByReviewer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdatePostRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": { "description": "Post not found or not assigned" },
+          "401": { "description": "Authentication required" },
+          "400": { "description": "Invalid status (must be in review)" },
+          "403": { "description": "Access denied" },
+          "200": {
+            "description": "Successfully updated post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/hotfix": {
+      "put": {
+        "tags": ["admin-post-controller"],
+        "summary": "Hotfix post (Admin)",
+        "description": "Force update content of a **PUBLISHED** post.\n\n**Audience:**\n- **Unit Admin:** Emergency fixes for live content.\n- **Logic:** Bypasses standard workflow checks. Creates a new history version.\n",
+        "operationId": "hotfixPost",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdatePostRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully hotfixed post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "404": { "description": "Post not found" },
+          "400": { "description": "Invalid request or status" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/posts/own/{id}": {
+      "put": {
+        "tags": ["admin-post-controller"],
+        "summary": "Update own post (Draft)",
+        "description": "Update content of own **DRAFT** or **REJECTED** post.\n\n**Audience:**\n- **Authors (Contributor/Owner):** Can only edit their own posts.\n- **Constraint:** Post must be in DRAFT or REJECTED status. Cannot edit if Pending or Published.\n",
+        "operationId": "updateOwnPostById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdatePostRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": { "description": "Post not found or not owner" },
+          "400": { "description": "Invalid request or status" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" },
+          "200": {
+            "description": "Successfully updated post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/groups/{id}": {
+      "get": {
+        "tags": ["admin-group-controller"],
+        "summary": "Get group by ID",
+        "description": "Get group details by its ID.",
+        "operationId": "getGroupById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Group not found" },
+          "200": {
+            "description": "Successfully retrieved group details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GroupDto" },
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "data": {
+                        "id": "019acfd7-686e-bf02-e162-0e8abe4f5283",
+                        "createdDate": "2025-12-12T10:36:19.422043Z",
+                        "createdBy": "019acfe3-486c-2332-5496-f309e7ea34ec",
+                        "version": 0,
+                        "groupName": "USER",
+                        "description": "Group for user",
+                        "isSystem": true,
+                        "permissions": []
+                      },
+                      "message": "Get group successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" }
+        }
+      },
+      "put": {
+        "tags": ["admin-group-controller"],
+        "summary": "Update group by ID",
+        "description": "Update a group by its ID.",
+        "operationId": "updateGroupById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGroupAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": { "description": "Group not found" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "400": {
+            "description": "Invalid input, group version mismatch, or attempting to modify a system group"
+          },
+          "200": {
+            "description": "Successfully updated group",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "message": "Update group successfully"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["admin-group-controller"],
+        "summary": "Delete group by ID",
+        "description": "Delete a group.",
+        "operationId": "deleteGroupById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Group not found" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "400": {
+            "description": "Cannot delete group: it is either a system group or still contains active accounts"
+          },
+          "200": {
+            "description": "Successfully deleted group",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "message": "Delete group successfully"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/categories/{id}": {
+      "get": {
+        "tags": ["admin-category-controller"],
+        "summary": "Get category by ID",
+        "description": "Get category details by its ID.",
+        "operationId": "getCategoryById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Category not found" },
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully retrieved category details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryDto" }
+              }
+            }
+          },
+          "403": { "description": "Access denied" }
+        }
+      },
+      "put": {
+        "tags": ["admin-category-controller"],
+        "summary": "Update category by ID",
+        "description": "Update category details.",
+        "operationId": "updateCategoryById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateCategoryRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully updated category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "404": { "description": "Category not found" },
+          "401": { "description": "Authentication required" },
+          "400": { "description": "Invalid request payload" },
+          "403": { "description": "Access denied" }
+        }
+      },
+      "delete": {
+        "tags": ["admin-category-controller"],
+        "summary": "Delete category by ID",
+        "description": "Delete a category.",
+        "operationId": "deleteCategoryById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Category not found" },
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully deleted category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/files/presigned-upload-url": {
+      "post": {
+        "tags": ["user-file-controller"],
+        "summary": "Get Presigned URL for Direct Upload",
+        "description": "Generate a temporary URL to upload a large file directly to storage (MinIO/S3).\n\n**Workflow:**\n1. Returns a PUT URL valid for a short duration.\n2. Client uploads file to this URL (File lands in **Quarantine/Temp** zone).\n3. Client **MUST** call `/confirm-upload` to finalize the process.\n",
+        "operationId": "getPresignedUploadUrl",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignedUploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Presigned upload URL generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponsePresignedUrlDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required. Access token is missing or invalid"
+          },
+          "429": {
+            "description": "Rate limit exceeded for presigned URL requests"
+          }
+        }
+      }
+    },
+    "/api/v1/files/presigned-upload-url/batch": {
+      "post": {
+        "tags": ["user-file-controller"],
+        "summary": "Get Batch Presigned URLs for Direct Upload",
+        "description": "Generate multiple temporary URLs for batch uploading to the **Quarantine** zone.",
+        "operationId": "getPresignedUploadUrlBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignedUploadBatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid request. Exceeds batch limit (max 10 items) or malformed data"
+          },
+          "429": { "description": "Rate limit exceeded for batch operations" },
+          "200": {
+            "description": "Batch presigned URLs generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponsePresignedUrlBatchDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/files/presigned-download-url/batch": {
+      "post": {
+        "tags": ["user-file-controller"],
+        "summary": "Get Batch Presigned URLs for Direct Download",
+        "description": "Generate multiple temporary URLs to download large files directly from storage.",
+        "operationId": "getPresignedDownloadUrlBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignedDownloadBatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "429": { "description": "Rate limit exceeded for batch operations" },
+          "400": {
+            "description": "Invalid request. Exceeds batch limit or contains non-existent file IDs"
+          },
+          "200": {
+            "description": "Batch presigned download URLs generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponsePresignedUrlBatchDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/files/confirm-upload": {
+      "post": {
+        "tags": ["user-file-controller"],
+        "summary": "Confirm Direct Upload",
+        "description": "Finalize the upload process.\n\n**Zero-Trust Workflow:**\n1. Validates file existence and size in MinIO.\n2. **Async Virus Scan:** Triggers ClamAV scan in background.\n3. **Promotion:** If clean, moves file from `temp/` to permanent storage.\n4. Creates a File record in Database.\n",
+        "operationId": "confirmUpload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ConfirmUploadRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "File upload confirmed and record created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseFileDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required. Access token is missing or invalid"
+          },
+          "429": {
+            "description": "Rate limit exceeded for upload confirmation"
+          }
+        }
+      }
+    },
+    "/api/v1/files/confirm-upload/batch": {
+      "post": {
+        "tags": ["user-file-controller"],
+        "summary": "Batch Confirm Direct Upload",
+        "description": "Confirm multiple files. Triggers Async Scan for all files.",
+        "operationId": "confirmUploadBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmUploadBatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "429": { "description": "Rate limit exceeded for batch operations" },
+          "400": {
+            "description": "Invalid request. Exceeds batch limit or contains invalid storage paths"
+          },
+          "200": {
+            "description": "Batch file uploads confirmed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseListFileDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/tenants": {
+      "get": {
+        "tags": ["admin-tenant-controller"],
+        "summary": "List all tenants",
+        "description": "List all tenants with pagination.\n\n**Audience:** System Admin.\n",
+        "operationId": "getAllTenants",
+        "parameters": [
+          {
+            "name": "tenantCriteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/TenantCriteria" }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Pageable" }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access denied. User does not have permission"
+          },
+          "200": {
+            "description": "Successfully retrieved list of tenants",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TenantDto" },
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "data": {
+                        "content": [
+                          {
+                            "id": "019b4fac-b5e7-c7d8-e468-71b251876cbf",
+                            "createdDate": "2025-12-24T09:24:37.721122Z",
+                            "createdBy": "019acfe3-486c-2332-5496-f309e7ea34ec",
+                            "version": 0,
+                            "code": "fit",
+                            "description": "Faculty of Information Technology",
+                            "status": 1
+                          }
+                        ],
+                        "totalElements": 1,
+                        "totalPages": 1
+                      },
+                      "message": "List tenants successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required. Access token is missing or invalid"
+          }
+        }
+      },
+      "post": {
+        "tags": ["admin-tenant-controller"],
+        "summary": "Create a tenant",
+        "description": "Create a new tenant (e.g., Faculty, Department).",
+        "operationId": "createTenant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTenantAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "400": {
+            "description": "Invalid request payload, tenant code already exists, or using reserved 'public' code"
+          },
+          "200": {
+            "description": "Tenant created and activated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/tenants/status": {
+      "post": {
+        "tags": ["admin-tenant-controller"],
+        "summary": "Update all tenants status",
+        "description": "Enable/Lock ALL tenants (Batch Operation).",
+        "operationId": "updateAllTenantsStatus",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "200": { "description": "Successfully updated all tenants status" }
+        }
+      }
+    },
+    "/api/v1/admin/tenants/rate-limit": {
+      "post": {
+        "tags": ["admin-tenant-controller"],
+        "summary": "Update all tenants rate limit",
+        "description": "Update API rate limit quota for ALL tenants (Batch Operation).",
+        "operationId": "updateAllTenantsRateLimit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantRateLimitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "200": {
+            "description": "Successfully updated all tenants rate limit"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/tags": {
+      "get": {
+        "tags": ["admin-tag-controller"],
+        "summary": "List all tags",
+        "description": "List all tags with pagination.\n\n**Audience:** Admin, Manager.\n",
+        "operationId": "getAllTags",
+        "parameters": [
+          {
+            "name": "criteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/TagCriteria" }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Pageable" }
+          }
+        ],
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully retrieved the list of tags",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TagDto" }
+              }
+            }
+          },
+          "403": { "description": "Access denied" }
+        }
+      },
+      "post": {
+        "tags": ["admin-tag-controller"],
+        "summary": "Create a tag",
+        "description": "Create a new tag.",
+        "operationId": "createTag",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateTagRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully created tag",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid request payload" },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/posts": {
+      "get": {
+        "tags": ["admin-post-controller"],
+        "summary": "List posts (Keyset Scroll)",
+        "description": "List posts with high-performance keyset pagination (infinite scroll).\n\n**Audience:** Admin, Editor, Leader.\n**Filters:** Can filter by Status, Category, Tag, Author, Date.\n",
+        "operationId": "getPosts",
+        "parameters": [
+          {
+            "name": "criteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/PostCriteria" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "default": 10 }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "default": "createdDate:desc" }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" },
+          "200": {
+            "description": "Successfully retrieved posts",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/KeysetPaginationDto" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Create post",
+        "description": "Create a new post.\n\n**Initial Status:** DRAFT.\n**Workflow:** After creation, the author must use `/submit` to start the review process.\n",
+        "operationId": "createPost",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreatePostRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "400": { "description": "Invalid request payload" },
+          "403": { "description": "Access denied" },
+          "200": {
+            "description": "Successfully created post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/unpublish": {
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Unpublish post",
+        "description": "Unpublish post (Retract).\n\n**Transition:** PUBLISHED -> DRAFT.\n**Logic:** Removes from public view and allows editing.\n",
+        "operationId": "unpublishPost",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Post not found" },
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully unpublished post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "403": { "description": "Access denied" },
+          "400": { "description": "Post is not published" }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/reviewers": {
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Assign reviewers",
+        "description": "Assign reviewers to a post",
+        "operationId": "assignReviewers",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignReviewersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" },
+          "404": { "description": "Post or User not found" },
+          "200": {
+            "description": "Successfully assigned reviewers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/restore/{version}": {
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Restore post version",
+        "description": "Restore post to a specific historical version (Reverts to DRAFT)",
+        "operationId": "restorePostVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully restored post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "404": { "description": "Post or version not found" },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/reject": {
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Reject post",
+        "description": "Reject post with comments. Returns to **REJECTED** status.",
+        "operationId": "rejectPost",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RejectPostRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid status transition or already reviewed"
+          },
+          "404": { "description": "Post not found or not assigned" },
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully rejected post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/publish": {
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Force Publish post",
+        "description": "Force publish post (Bypass workflow).\n\n**Audience:** Admin.\n**Logic:** Transitions post to PUBLISHED immediately, regardless of current status (except Deleted).\n",
+        "operationId": "forcePublish",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Post not found" },
+          "400": { "description": "Post not in valid state" },
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully force published post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/hide": {
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Hide post",
+        "description": "Hide post (Administrative Lock).\n\n**Transition:** ANY -> HIDDEN.\n**Logic:** Freezes the post. Cannot be edited until unhidden/restored.\n",
+        "operationId": "hidePost",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Post not found" },
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully hidden post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/clone": {
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Clone post",
+        "description": "Clone a post (Internal).\n\n**Logic:**\n- Creates a copy in the **Same Tenant**.\n- Respects `allowCloning` flag of the source post.\n",
+        "operationId": "clonePost",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Post not found" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" },
+          "200": {
+            "description": "Successfully cloned post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/approve": {
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Approve post (Unified)",
+        "description": "Approve post at the current reviewer's level.\n\n**Unified Logic:**\n- Automatically detects the user's role (Editor/Leader/Admin) for this post.\n- Transitions status based on the workflow state.\n- If User is **Unit Admin**, can optionally provide `publishedAt` to schedule.\n",
+        "operationId": "approvePost",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ApprovePostRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid status transition or already reviewed"
+          },
+          "404": {
+            "description": "Post not found or user not assigned as reviewer"
+          },
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully approved post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/posts/own/{id}/submit": {
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Submit post",
+        "description": "Submit own post for approval.\n\n**Transition:** DRAFT -> PENDING.\n**Constraint:** Post must have reviewers assigned.\n",
+        "operationId": "submitPost",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Post not found" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Not owner" },
+          "400": { "description": "Invalid status transition or no reviewers" },
+          "200": {
+            "description": "Successfully submitted post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/posts/own/{id}/cancel": {
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Cancel submission",
+        "description": "Retract a pending post back to Draft.\n\n**Transition:** PENDING -> DRAFT.\n**Audience:** Author can cancel their own submission if it hasn't been fully processed.\n",
+        "operationId": "cancelSubmission",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Post not found" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Not owner" },
+          "200": {
+            "description": "Successfully cancelled submission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "400": { "description": "Post not in PENDING status" }
+        }
+      }
+    },
+    "/api/v1/admin/posts/clone-cross-tenant": {
+      "post": {
+        "tags": ["admin-post-controller"],
+        "summary": "Clone post cross Tenant",
+        "description": "Clone a post from another tenant (Cross-Tenant).\n\n**Logic:**\n- Creates a copy in the **Current Tenant**.\n- **Data Isolation:** Fetches source data securely.\n- **Constraints:** Does NOT copy Categories/Tags (ID mismatch). Copies Media/Files physically.\n- Respects `allowCloning` flag.\n",
+        "operationId": "clonePostCrossTenant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneCrossTenantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": { "description": "Cloning not allowed for this post" },
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully cloned post cross tenant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "404": { "description": "Source Post or Tenant not found" },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/post-promotions/{id}/reject": {
+      "post": {
+        "tags": ["admin-post-promotion-controller"],
+        "summary": "Reject Promotion Request",
+        "description": "Reject a promotion request.\n\n**Audience:** School Admin.\n**Outcome:** Sets Request Status to **REJECTED** with a comment.\n",
+        "operationId": "rejectPostPromotion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectPostPromotionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully rejected promotion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/post-promotions/{id}/approve": {
+      "post": {
+        "tags": ["admin-post-promotion-controller"],
+        "summary": "Approve Promotion Request",
+        "description": "Approve a request and clone the post to School Main Page.\n\n**Audience:** School Admin.\n**Logic:**\n1. Fetches source post data (Content, Media, Files).\n2. **Clones** data to Main Tenant (Cross-tenant copy).\n3. Sets Request Status to **APPROVED**.\n4. The new post in Main Tenant starts as **DRAFT**.\n",
+        "operationId": "approvePostPromotion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovePostPromotionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": { "description": "Request not found" },
+          "200": {
+            "description": "Successfully approved promotion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/post-promotions/request/{sourcePostId}": {
+      "post": {
+        "tags": ["admin-post-promotion-controller"],
+        "summary": "Request Promotion to School Page",
+        "description": "Submit a request to promote a published post to the main university website.\n\n**Audience:** Unit Admin (Faculty).\n**Prerequisite:** The source post must be **PUBLISHED** in the Unit's tenant.\n**Outcome:** Creates a PENDING request visible to School Admin.\n",
+        "operationId": "requestPostPromotion",
+        "parameters": [
+          {
+            "name": "sourcePostId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Post not found" },
+          "403": { "description": "Access denied" },
+          "400": { "description": "Post not published or invalid state" },
+          "200": {
+            "description": "Successfully requested promotion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/permissions": {
+      "get": {
+        "tags": ["admin-permission-controller"],
+        "summary": "List all permissions",
+        "description": "List all permissions with pagination.\n\n**Audience:** Admin, Manager.\n",
+        "operationId": "getAllPermissions",
+        "parameters": [
+          {
+            "name": "permissionCriteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/PermissionCriteria" }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Pageable" }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access denied. User does not have permission"
+          },
+          "401": {
+            "description": "Authentication required. Access token is missing or invalid"
+          },
+          "200": {
+            "description": "Successfully retrieved list of permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponsePaginationDtoPermissionDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["admin-permission-controller"],
+        "summary": "Create a permission",
+        "description": "Create a permission with the given details.",
+        "operationId": "createPermission",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePermissionAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid request payload or permission code already exists"
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "200": {
+            "description": "Permission created and cache evicted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/groups": {
+      "get": {
+        "tags": ["admin-group-controller"],
+        "summary": "List all groups",
+        "description": "List all groups with pagination.",
+        "operationId": "getAllGroups",
+        "parameters": [
+          {
+            "name": "groupCriteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/GroupCriteria" }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Pageable" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved the list of groups",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GroupDto" },
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "data": {
+                        "content": [
+                          {
+                            "id": "019acfd7-686e-bf02-e162-0e8abe4f5283",
+                            "createdDate": "2025-12-12T10:36:19.422043Z",
+                            "createdBy": "019acfe3-486c-2332-5496-f309e7ea34ec",
+                            "version": 0,
+                            "groupName": "USER",
+                            "description": "Group for user",
+                            "isSystem": true
+                          },
+                          {
+                            "id": "019b12ea-5767-94f7-bf91-0e96f1578399",
+                            "createdDate": "2025-12-12T14:15:06.721997Z",
+                            "createdBy": "019acfe3-486d-0ae2-bfbb-b35dfe0bda74",
+                            "version": 0,
+                            "groupName": "INTERNAL",
+                            "description": "Group for internal account",
+                            "isSystem": false
+                          }
+                        ],
+                        "totalElements": 2,
+                        "totalPages": 1
+                      },
+                      "message": "List groups successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied. User does not have permission"
+          },
+          "400": {
+            "description": "Invalid query parameters or pagination format"
+          },
+          "401": {
+            "description": "Authentication required. Access token is missing or invalid"
+          }
+        }
+      },
+      "post": {
+        "tags": ["admin-group-controller"],
+        "summary": "Create a group",
+        "description": "Create a group with the given details.",
+        "operationId": "createGroup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGroupAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "400": {
+            "description": "Invalid request payload or group name already exists"
+          },
+          "200": {
+            "description": "Successfully created group",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "message": "Create group successfully"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/group-templates": {
+      "get": {
+        "tags": ["admin-group-template-controller"],
+        "summary": "List all group templates",
+        "description": "List all group templates with pagination.\n\n**Audience:** System Admin.\n",
+        "operationId": "getAllGroupTemplates",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": { "minimum": 0, "type": "integer", "default": 0 }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": { "minimum": 1, "type": "integer", "default": 20 }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": { "type": "array", "items": { "type": "string" } }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved list of group templates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponsePaginationDtoGroupTemplateDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" }
+        }
+      },
+      "post": {
+        "tags": ["admin-group-template-controller"],
+        "summary": "Create a group template",
+        "description": "Create a new group template (Blueprint for new Tenant Groups).",
+        "operationId": "createGroupTemplate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGroupTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "400": {
+            "description": "Invalid request payload or template name exists"
+          },
+          "403": { "description": "Access denied" },
+          "200": {
+            "description": "Group template created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/files/upload": {
+      "post": {
+        "tags": ["admin-file-controller"],
+        "summary": "Upload multiple files asynchronously (Streaming)",
+        "description": "Upload multiple files directly through the API server using Multipart streaming.\n\n**Workflow:**\n1. Files are streamed to the **Quarantine** zone (`temp/`) on MinIO.\n2. **Zero-Trust:** Triggers the same Async Virus Scan pipeline as Presigned Uploads.\n3. Returns a list of File objects with status PENDING/SCANNING.\n\n**Constraints:**\n- Maximum 10 files per batch.\n- Max file size: 10MB (Use Presigned URL for larger files).\n",
+        "operationId": "uploadStreaming",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadFileAdminRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "400": {
+            "description": "Invalid request. Exceeds batch limit (max 10 files), unsupported file types, or file size exceeds allowed limit"
+          },
+          "200": { "description": "Batch upload completed successfully" }
+        }
+      }
+    },
+    "/api/v1/admin/categories": {
+      "get": {
+        "tags": ["admin-category-controller"],
+        "summary": "List all categories",
+        "description": "List all categories with pagination.\n\n**Audience:** Admin, Manager.\n",
+        "operationId": "getAllCategories",
+        "parameters": [
+          {
+            "name": "criteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/CategoryCriteria" }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Pageable" }
+          }
+        ],
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully retrieved the list of categories",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryDto" }
+              }
+            }
+          },
+          "403": { "description": "Access denied" }
+        }
+      },
+      "post": {
+        "tags": ["admin-category-controller"],
+        "summary": "Create a category",
+        "description": "Create a new category.",
+        "operationId": "createCategory",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateCategoryRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "400": { "description": "Invalid request payload" },
+          "403": { "description": "Access denied" },
+          "200": {
+            "description": "Successfully created category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/refresh-token": {
+      "post": {
+        "tags": ["auth-controller"],
+        "summary": "Refresh token",
+        "description": "Refresh access token using a valid refresh token.\n\n**Security Check:**\n- Enforces **Device Fingerprinting** (Soft-FAL3).\n- The Refresh Token is cryptographically bound to the `__Host-device_id` cookie.\n- If the cookie is missing or mismatch, the request is rejected to prevent Token Theft.\n",
+        "operationId": "refreshToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RefreshTokenRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Invalid, expired, or revoked refresh token. User must re-login"
+          },
+          "200": {
+            "description": "Access token successfully rotated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseAuthenticationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed refresh token or missing device context"
+          }
+        }
+      }
+    },
+    "/api/auth/exchange": {
+      "post": {
+        "tags": ["auth-controller"],
+        "summary": "Exchange authorization code",
+        "description": "Exchange Keycloak authorization code for Access & Refresh Tokens.\n\n**Workflow:**\n1. Validates the PKCE code verifier.\n2. Performs **Smart Linking** (JIT Provisioning):\n   - If the user exists (by Provider ID or Email), syncs profile data (Name, Avatar).\n   - If new, creates a new Account in the current Tenant.\n3. Sets a `__Host-device_id` cookie for session binding.\n",
+        "operationId": "exchange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ExchangeTokenRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Exchange successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseAuthenticationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{id}/update-groups": {
+      "patch": {
+        "tags": ["admin-user-controller"],
+        "summary": "Update groups in user",
+        "description": "Update groups assigned to a user.\n\n**Side Effect:**\n- Revokes all active tokens for this user.\n- User must log in again to apply new permissions.\n",
+        "operationId": "updateGroupsInUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGroupsInUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid request payload or attempting to modify a super admin"
+          },
+          "200": {
+            "description": "Successfully updated user groups and revoked old tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "404": { "description": "User or one of the Group IDs not found" },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/users/{id}/status": {
+      "patch": {
+        "tags": ["admin-user-controller"],
+        "summary": "Update user status by ID",
+        "description": "Block or Unblock a user account.\n\n**Side Effect:**\n- **Block:** Immediately revokes all sessions/tokens.\n",
+        "operationId": "updateUserStatusById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserStatusAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": { "description": "User not found" },
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully updated user status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "403": { "description": "Access denied" },
+          "400": {
+            "description": "Invalid status value or attempting to modify a super admin"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/tenants/{id}": {
+      "get": {
+        "tags": ["admin-tenant-controller"],
+        "summary": "Get tenant by ID",
+        "description": "Get tenant details by its ID.",
+        "operationId": "getTenantById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved tenant details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TenantDto" },
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "data": {
+                        "id": "019b4fac-b5e7-c7d8-e468-71b251876cbf",
+                        "createdDate": "2025-12-24T09:24:37.721122Z",
+                        "createdBy": "019acfe3-486c-2332-5496-f309e7ea34ec",
+                        "version": 0,
+                        "code": "fit",
+                        "description": "Faculty of Information Technology",
+                        "status": 1
+                      },
+                      "message": "Get tenant successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Tenant ID not found in database" },
+          "401": { "description": "Authentication required" },
+          "403": {
+            "description": "Access denied. User does not have permission or is attempting to access protected master tenant"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["admin-tenant-controller"],
+        "summary": "Delete tenant by ID",
+        "description": "Delete a tenant.",
+        "operationId": "deleteTenantById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully deleted tenant",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "message": "Delete tenant successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cannot delete tenant: it is either the master tenant or still contains active data (accounts/files)"
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "404": { "description": "Tenant not found" }
+        }
+      },
+      "patch": {
+        "tags": ["admin-tenant-controller"],
+        "summary": "Update tenant by ID",
+        "description": "Update tenant details (Name, Description).",
+        "operationId": "updateTenantById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Tenant updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, version mismatch, or attempting to modify master tenant"
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "404": { "description": "Tenant not found" }
+        }
+      }
+    },
+    "/api/v1/admin/tenants/{id}/status": {
+      "patch": {
+        "tags": ["admin-tenant-controller"],
+        "summary": "Update tenant status by ID",
+        "description": "Enable/Lock a specific tenant.",
+        "operationId": "updateTenantStatusById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid status value or attempting to modify master tenant"
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "200": {
+            "description": "Tenant status updated and cache evicted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "404": { "description": "Tenant not found" }
+        }
+      }
+    },
+    "/api/v1/admin/tenants/{id}/rate-limit": {
+      "patch": {
+        "tags": ["admin-tenant-controller"],
+        "summary": "Update tenant rate limit by ID",
+        "description": "Update API rate limit quota for a specific tenant.",
+        "operationId": "updateTenantRateLimitById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantRateLimitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Tenant rate limit updated and cache evicted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "400": {
+            "description": "Invalid input or attempting to modify master tenant"
+          },
+          "404": { "description": "Tenant not found" }
+        }
+      }
+    },
+    "/api/v1/admin/permissions/{id}": {
+      "get": {
+        "tags": ["admin-permission-controller"],
+        "summary": "Get permission by ID",
+        "description": "Get permission details by its ID.",
+        "operationId": "getPermissionById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "200": {
+            "description": "Successfully retrieved permission details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponsePermissionDto"
+                }
+              }
+            }
+          },
+          "404": { "description": "Permission ID not found in database" }
+        }
+      },
+      "delete": {
+        "tags": ["admin-permission-controller"],
+        "summary": "Delete permission by ID",
+        "description": "Delete a permission by its ID.",
+        "operationId": "deletePermissionById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Permission deleted and associated group caches evicted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "404": { "description": "Permission not found" }
+        }
+      },
+      "patch": {
+        "tags": ["admin-permission-controller"],
+        "summary": "Update permission by ID",
+        "description": "Update permission details by its ID.",
+        "operationId": "updatePermissionById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePermissionAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Permission details updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "400": {
+            "description": "Invalid input or permission version mismatch"
+          },
+          "404": { "description": "Permission not found" }
+        }
+      }
+    },
+    "/api/v1/admin/permissions/{id}/status": {
+      "patch": {
+        "tags": ["admin-permission-controller"],
+        "summary": "Update permission status",
+        "description": "Update the status of a permission by its ID.",
+        "operationId": "updatePermissionStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePermissionStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "404": { "description": "Permission not found" },
+          "200": {
+            "description": "Successfully updated permission status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/groups/{id}/update-permissions": {
+      "patch": {
+        "tags": ["admin-group-controller"],
+        "summary": "Update permissions in group",
+        "description": "Assign or remove permissions for a group.",
+        "operationId": "updatePermissionsInGroup",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePermissionsInGroupsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": { "description": "Invalid input or group version mismatch" },
+          "404": {
+            "description": "Group or one of the permission IDs not found"
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" },
+          "200": {
+            "description": "Successfully updated group permissions",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "message": "Permissions added successfully"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/groups/{id}/status": {
+      "patch": {
+        "tags": ["admin-group-controller"],
+        "summary": "Update group status",
+        "description": "Enable or Disable a group.",
+        "operationId": "updateGroupStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeGroupStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully updated group status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "404": { "description": "Group not found" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied. Missing permission" }
+        }
+      }
+    },
+    "/api/v1/admin/group-templates/{id}": {
+      "get": {
+        "tags": ["admin-group-template-controller"],
+        "summary": "Get group template by ID",
+        "description": "Get group template details by its ID.",
+        "operationId": "getGroupTemplateById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully retrieved group template details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseGroupTemplateDto"
+                }
+              }
+            }
+          },
+          "403": { "description": "Access denied" },
+          "404": { "description": "Group template ID not found" }
+        }
+      },
+      "delete": {
+        "tags": ["admin-group-template-controller"],
+        "summary": "Delete group template by ID",
+        "description": "Delete a group template.",
+        "operationId": "deleteGroupTemplateById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Group template deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "404": { "description": "Group template not found" },
+          "400": { "description": "Cannot delete default template" },
+          "403": { "description": "Access denied" }
+        }
+      },
+      "patch": {
+        "tags": ["admin-group-template-controller"],
+        "summary": "Update group template by ID",
+        "description": "Update group template details.",
+        "operationId": "updateGroupTemplateById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGroupTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Group template updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "404": { "description": "Group template not found" },
+          "403": { "description": "Access denied" },
+          "400": { "description": "Invalid input or version mismatch" }
+        }
+      }
+    },
+    "/api/v1/users/profile": {
+      "get": {
+        "tags": ["user-controller"],
+        "summary": "Get user profile",
+        "description": "Get user profile information",
+        "operationId": "getUserProfile",
+        "responses": {
+          "404": { "description": "User profile not found in database" },
+          "200": {
+            "description": "Successfully retrieved current user profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseUserDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required. Access token is missing or invalid"
+          },
+          "403": {
+            "description": "Access denied. Target user might be a protected system account"
+          }
+        }
+      }
+    },
+    "/api/v1/tags": {
+      "get": {
+        "tags": ["user-tag-controller"],
+        "summary": "List all tags",
+        "description": "List all tags with pagination. Public access.",
+        "operationId": "getAllTags_1",
+        "parameters": [
+          {
+            "name": "criteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/TagCriteria" }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Pageable" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved the list of tags",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TagDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tags/{id}": {
+      "get": {
+        "tags": ["user-tag-controller"],
+        "summary": "Get tag by ID",
+        "description": "Get tag details by its ID. Public access.",
+        "operationId": "getTagById_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved tag details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TagDto" }
+              }
+            }
+          },
+          "404": { "description": "Tag not found" }
+        }
+      }
+    },
+    "/api/v1/posts": {
+      "get": {
+        "tags": ["user-post-controller"],
+        "summary": "List published posts",
+        "description": "List published posts with pagination.\n\n**Audience:** Public / Students.\n**Constraint:** Returns only posts with status **PUBLISHED**.\n**Performance:** Uses keyset pagination (scroll) for efficiency.\n",
+        "operationId": "getPublishedPosts",
+        "parameters": [
+          {
+            "name": "criteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/PostCriteria" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "default": 10 }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "default": "publishedDate:desc" }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved posts",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/KeysetPaginationDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/posts/{id}": {
+      "get": {
+        "tags": ["user-post-controller"],
+        "summary": "Get published post by ID",
+        "description": "Get details of a published post by its ID.\n\n**Constraint:** If the post exists but is DRAFT/HIDDEN/PENDING, returns **404 Not Found** to prevent data leakage.\n",
+        "operationId": "getPostById_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved post",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PostDto" }
+              }
+            }
+          },
+          "404": { "description": "Post not found or not published" }
+        }
+      }
+    },
+    "/api/v1/posts/slug/{slug}": {
+      "get": {
+        "tags": ["user-post-controller"],
+        "summary": "Get published post by Slug",
+        "description": "Get details of a published post by its SEO slug.\n\n**Constraint:** If the post exists but is DRAFT/HIDDEN/PENDING, returns **404 Not Found**.\n",
+        "operationId": "getPostBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved post",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PostDto" }
+              }
+            }
+          },
+          "404": { "description": "Post not found or not published" }
+        }
+      }
+    },
+    "/api/v1/files/{id}/presigned-download-url": {
+      "get": {
+        "tags": ["user-file-controller"],
+        "summary": "Get Presigned URL for Direct Download",
+        "description": "Generate a temporary URL to download a large file directly from storage.",
+        "operationId": "getPresignedDownloadUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Authentication required. Access token is missing or invalid"
+          },
+          "200": {
+            "description": "Presigned download URL generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponsePresignedUrlDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded for presigned URL requests"
+          },
+          "404": { "description": "File ID not found in database" }
+        }
+      }
+    },
+    "/api/v1/categories": {
+      "get": {
+        "tags": ["user-category-controller"],
+        "summary": "List all categories",
+        "description": "List all categories with pagination. Public access.",
+        "operationId": "getAllCategories_1",
+        "parameters": [
+          {
+            "name": "criteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/CategoryCriteria" }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Pageable" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved the list of categories",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/categories/{id}": {
+      "get": {
+        "tags": ["user-category-controller"],
+        "summary": "Get category by ID",
+        "description": "Get category details by its ID. Public access.",
+        "operationId": "getCategoryById_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Category not found" },
+          "200": {
+            "description": "Successfully retrieved category details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "tags": ["admin-user-controller"],
+        "summary": "List all users",
+        "description": "List all users with pagination.\n\n**Audience:** Admin.\n",
+        "operationId": "getAllUsers",
+        "parameters": [
+          {
+            "name": "userCriteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/UserCriteria" }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Pageable" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved list of users",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserDto" },
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "data": {
+                        "content": [
+                          {
+                            "id": "019acfe3-486d-0ae2-bfbb-b35dfe0bda74",
+                            "createdDate": "2025-12-23T15:26:37.440925Z",
+                            "createdBy": "019acfe3-486c-2332-5496-f309e7ea34ec",
+                            "version": 0,
+                            "account": {
+                              "version": 0,
+                              "username": "admin",
+                              "email": "admin@gmail.com",
+                              "status": 1,
+                              "tenantId": "master"
+                            },
+                            "fullName": "Admin",
+                            "gender": 1,
+                            "birthday": "2000-11-25T00:00:00Z"
+                          }
+                        ],
+                        "totalElements": 1,
+                        "totalPages": 1
+                      },
+                      "message": "List users successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/users/{id}": {
+      "get": {
+        "tags": ["admin-user-controller"],
+        "summary": "Get user by ID",
+        "description": "Get user details by its ID.",
+        "operationId": "getUserById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" },
+          "404": { "description": "User ID not found in database" },
+          "200": {
+            "description": "Successfully retrieved user",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserDto" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["admin-user-controller"],
+        "summary": "Delete user by ID",
+        "description": "Delete a user account.\n\n**Logic:** Soft delete or Hard delete depending on system config (Currently Hard Delete + Audit).\n",
+        "operationId": "deleteUserById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "User not found" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Access denied" },
+          "200": {
+            "description": "User successfully deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/scroll": {
+      "get": {
+        "tags": ["admin-user-controller"],
+        "summary": "List all users scroll",
+        "description": "List users using Keyset Pagination (Infinite Scroll).",
+        "operationId": "getUsersScroll",
+        "parameters": [
+          {
+            "name": "userCriteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/UserCriteria" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "default": 20 }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Multi-level sort criteria (e.g., fullName:asc,createdDate:desc)",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Keyset cursor for next page",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "401": { "description": "Authentication required" },
+          "200": {
+            "description": "Successfully retrieved users scroll",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserDto" }
+              }
+            }
+          },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/export/zip": {
+      "get": {
+        "tags": ["admin-post-controller"],
+        "summary": "Export post to ZIP (Advanced)",
+        "description": "Download post content and media as ZIP",
+        "operationId": "exportToZip",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/export/pdf": {
+      "get": {
+        "tags": ["admin-post-controller"],
+        "summary": "Export post to PDF",
+        "description": "Download post as PDF file",
+        "operationId": "exportToPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/posts/{id}/export/docx": {
+      "get": {
+        "tags": ["admin-post-controller"],
+        "summary": "Export post to DOCX",
+        "description": "Download post as DOCX file",
+        "operationId": "exportToDocx",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/post-promotions": {
+      "get": {
+        "tags": ["admin-post-promotion-controller"],
+        "summary": "List Promotion Requests",
+        "description": "List all promotion requests from Units to the School Page.\n\n**Audience:** School Admin (Main Tenant).\n**View:** Can see requests from all sub-tenants (Faculties).\n",
+        "operationId": "getAllPostPromotions",
+        "parameters": [
+          {
+            "name": "criteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/PostPromotionCriteria" }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Pageable" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved requests",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaginationDto" }
+              }
+            }
+          },
+          "403": { "description": "Access denied" }
+        }
+      }
+    },
+    "/api/v1/admin/post-promotions/{id}": {
+      "get": {
+        "tags": ["admin-post-promotion-controller"],
+        "summary": "Get Promotion Request Details",
+        "description": "Get details of a specific promotion request.",
+        "operationId": "getPostPromotionById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "Request not found" },
+          "200": {
+            "description": "Successfully retrieved request details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PostPromotionDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/files": {
+      "get": {
+        "tags": ["admin-file-controller"],
+        "summary": "List all files",
+        "description": "List all files with pagination and filtering options",
+        "operationId": "getAllFiles",
+        "parameters": [
+          {
+            "name": "fileCriteria",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/FileCriteria" }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Pageable" }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access denied. User does not have permission"
+          },
+          "200": {
+            "description": "Successfully retrieved list of files",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FileDto" },
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "data": {
+                        "content": [
+                          {
+                            "id": "019b197c-3a8b-1630-0087-405985f17396",
+                            "createdDate": "2025-12-13T20:52:10.589864Z",
+                            "createdBy": "anonymous",
+                            "version": 2,
+                            "fileName": "cat.png",
+                            "fileType": "IMAGE",
+                            "publicUrl": "http://localhost:9000/spring-bucket/uploads/image/2025/12/d038c697-d5af-4457-8302-4fa9d31c7160_cat.png",
+                            "isSystem": false,
+                            "tenantId": "master"
+                          },
+                          {
+                            "id": "019b198c-5ce3-8468-249b-462d9ff3d63b",
+                            "createdDate": "2025-12-13T21:09:47.912886Z",
+                            "createdBy": "019acfe3-486c-2332-5496-f309e7ea34ec",
+                            "version": 2,
+                            "fileName": "lecturer-profile.pdf",
+                            "fileType": "DOCUMENT",
+                            "publicUrl": "http://localhost:9000/spring-bucket/uploads/image/2025/12/c05c3781-6291-4579-b50f-c2b50f22c5ab_lecturer-profile.pdf",
+                            "isSystem": false,
+                            "tenantId": "master"
+                          }
+                        ],
+                        "totalElements": 2,
+                        "totalPages": 1
+                      },
+                      "message": "List files successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required. Access token is missing or invalid"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/files/{id}": {
+      "get": {
+        "tags": ["admin-file-controller"],
+        "summary": "Get file by ID",
+        "description": "Get file details by its ID",
+        "operationId": "getFileById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "404": { "description": "File not found in database" },
+          "200": {
+            "description": "Successfully retrieved file details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FileDto" },
+                "examples": {
+                  "Successful Response Example": {
+                    "description": "Successful Response Example",
+                    "value": {
+                      "result": true,
+                      "data": {
+                        "id": "019b197c-3a8b-1630-0087-405985f17396",
+                        "createdDate": "2025-12-13T20:52:10.589864Z",
+                        "createdBy": "anonymous",
+                        "version": 2,
+                        "fileName": "cat.png",
+                        "fileType": "IMAGE",
+                        "publicUrl": "http://localhost:9000/spring-bucket/uploads/image/2025/12/d038c697-d5af-4457-8302-4fa9d31c7160_cat.png",
+                        "isSystem": false,
+                        "tenantId": "master"
+                      },
+                      "message": "Get file successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required. Access token is missing or invalid"
+          },
+          "403": {
+            "description": "Access denied. User does not have permission or file is protected"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["admin-file-controller"],
+        "summary": "Delete file by ID",
+        "description": "Delete a file by its ID",
+        "operationId": "deleteFileById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File and its storage content successfully deleted"
+          },
+          "404": { "description": "File not found" },
+          "401": { "description": "Authentication required" },
+          "403": {
+            "description": "Access denied. Missing permission or file is marked as system resource"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/files/{id}/download": {
+      "get": {
+        "tags": ["admin-file-controller"],
+        "summary": "Download file by ID",
+        "description": "Download file content by its ID",
+        "operationId": "downloadFileById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access denied. Missing permission or file is too large for streaming"
+          },
+          "401": { "description": "Authentication required" },
+          "404": { "description": "File not found in storage or database" },
+          "200": {
+            "description": "Successfully downloaded file content",
+            "content": { "application/octet-stream": {} }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UpdateTagRequest": {
+        "required": ["name", "version"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "New name of the tag. Maximum 255 characters.",
+            "example": "Tech"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Current version for optimistic locking. Minimum 0.",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Request to update a tag"
+      },
+      "BusinessApiResponseVoid": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean", "description": "Result" },
+          "code": { "type": "string", "description": "Code" },
+          "data": { "type": "object", "description": "Data" },
+          "message": { "type": "string", "description": "Message" }
+        },
+        "description": "Business Api Response"
+      },
+      "MediaMetadataRequest": {
+        "required": ["fileId"],
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "description": "File ID of the media",
+            "format": "uuid",
+            "example": "019acfd7-686c-bf02-e162-0e8abe4f5283"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the media",
+            "example": "Campus Photo"
+          },
+          "caption": {
+            "type": "string",
+            "description": "Caption for the media",
+            "example": "Beautiful HCMUTE Campus"
+          },
+          "altText": {
+            "type": "string",
+            "description": "Alternative text for accessibility",
+            "example": "Campus View"
+          },
+          "photoCredit": {
+            "type": "string",
+            "description": "Photo credit for this specific media",
+            "example": "Campus Media Team"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "description": "Display order",
+            "format": "int32",
+            "example": 1
+          }
+        },
+        "description": "Request to attach media with metadata"
+      },
+      "UpdatePostRequest": {
+        "required": ["allowCloning", "contentFormat", "title", "version"],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the post. Maximum 1024 characters.",
+            "example": "Updated Title"
+          },
+          "description": {
+            "type": "string",
+            "description": "Short description or sapo. Maximum 1024 characters. Can be null.",
+            "example": "Updated description"
+          },
+          "content": {
+            "type": "string",
+            "description": "Main content of the post.",
+            "example": "<p>Updated content</p>"
+          },
+          "contentFormat": {
+            "type": "string",
+            "description": "Format of the content.",
+            "example": "HTML",
+            "enum": ["0", "1", "2"]
+          },
+          "allowCloning": {
+            "type": "boolean",
+            "description": "Allow other units to clone this post.",
+            "example": false
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "description": "URL of the cover image. Maximum 2048 characters. Can be null.",
+            "example": "https://minio.example.com/uploads/cover_v2.jpg"
+          },
+          "photoCredit": {
+            "type": "string",
+            "description": "Photo Credit for the cover image.",
+            "example": "John Doe"
+          },
+          "metaTitle": {
+            "type": "string",
+            "description": "SEO Meta Title.",
+            "example": "Updated Guide"
+          },
+          "metaDescription": {
+            "type": "string",
+            "description": "SEO Meta Description.",
+            "example": "Updated guide for students."
+          },
+          "mediaMetadata": {
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array",
+            "description": "Metadata for associated media files. Minimum 0 and maximum 10 file per request.",
+            "items": { "$ref": "#/components/schemas/MediaMetadataRequest" }
+          },
+          "categoryIds": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "description": "List of Category IDs. Can be empty for cloned posts. Minimum 0 and maximum 100 IDs per request.",
+            "items": {
+              "type": "string",
+              "description": "List of Category IDs. Can be empty for cloned posts. Minimum 0 and maximum 100 IDs per request.",
+              "format": "uuid"
+            }
+          },
+          "tagIds": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "description": "List of Tag IDs. Minimum 0 and maximum 10 IDs per request.",
+            "items": {
+              "type": "string",
+              "description": "List of Tag IDs. Minimum 0 and maximum 10 IDs per request.",
+              "format": "uuid"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "description": "Current version for optimistic locking. Minimum 0.",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Request to update a post"
+      },
+      "UpdateGroupAdminRequest": {
+        "required": ["groupName", "version"],
+        "type": "object",
+        "properties": {
+          "groupName": {
+            "type": "string",
+            "description": "New unique name for the group. Must be alphanumeric (underscores allowed). Maximum 255 characters.",
+            "example": "Admin"
+          },
+          "description": {
+            "type": "string",
+            "description": "Updated description for the group. Maximum 1000 characters. Can be null.",
+            "example": "Group for admin in spring_app platform"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Current version of the group entity in the database. Used to prevent race conditions via optimistic locking. Minimum 0.",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Request to update basic metadata of an existing user group"
+      },
+      "UpdateCategoryRequest": {
+        "required": ["description", "name", "parentId", "version"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "New name of the category. Maximum 255 characters.",
+            "example": "Global News"
+          },
+          "description": {
+            "type": "string",
+            "description": "Updated description. Maximum 1024 characters. Can be null.",
+            "example": "Updated description"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Parent Category ID. Can be null.",
+            "format": "uuid",
+            "example": "019acfd7-686e-bf02-e162-0e8abe4f5283"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Current version for optimistic locking. Minimum 0.",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Request to update a category"
+      },
+      "PresignedUploadRequest": {
+        "required": ["fileName", "fileSize"],
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "description": "Original name of the file including extension. Maximum 255 characters.",
+            "example": "picture.jpg"
+          },
+          "fileSize": {
+            "type": "integer",
+            "description": "Expected size of the file in bytes. Used for server-side policy enforcement. Minimum 0.",
+            "format": "int64",
+            "example": 204800
+          }
+        },
+        "description": "Request to generate a presigned URL for direct file upload to storage"
+      },
+      "BusinessApiResponsePresignedUrlDto": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean", "description": "Result" },
+          "code": { "type": "string", "description": "Code" },
+          "data": { "$ref": "#/components/schemas/PresignedUrlDto" },
+          "message": { "type": "string", "description": "Message" }
+        },
+        "description": "Business Api Response"
+      },
+      "PresignedUrlDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The presigned URL for PUT (upload) or GET (download)"
+          },
+          "tempPath": {
+            "type": "string",
+            "description": "The temp path to be used for reference"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "description": "Expiration time in seconds",
+            "format": "int64"
+          }
+        },
+        "description": "Presigned URL DTO for direct storage access"
+      },
+      "PresignedUploadBatchRequest": {
+        "required": ["files"],
+        "type": "object",
+        "properties": {
+          "files": {
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array",
+            "description": "List of individual file upload requests. Minimum 1 and maximum 10 items per request.",
+            "items": { "$ref": "#/components/schemas/PresignedUploadRequest" }
+          }
+        },
+        "description": "Request to generate multiple presigned upload URLs in a single operation"
+      },
+      "BusinessApiResponsePresignedUrlBatchDto": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean", "description": "Result" },
+          "code": { "type": "string", "description": "Code" },
+          "data": { "$ref": "#/components/schemas/PresignedUrlBatchDto" },
+          "message": { "type": "string", "description": "Message" }
+        },
+        "description": "Business Api Response"
+      },
+      "PresignedUrlBatchDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "List of generated presigned URLs",
+            "items": { "$ref": "#/components/schemas/PresignedUrlDto" }
+          }
+        },
+        "description": "Batch Presigned URL response"
+      },
+      "PresignedDownloadBatchRequest": {
+        "required": ["ids"],
+        "type": "object",
+        "properties": {
+          "ids": {
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array",
+            "description": "List of unique file IDs to be processed. Minimum 1 and maximum 10 IDs per request.",
+            "items": {
+              "type": "string",
+              "description": "List of unique file IDs to be processed. Minimum 1 and maximum 10 IDs per request.",
+              "format": "uuid"
+            }
+          }
+        },
+        "description": "Request to generate multiple presigned download URLs in a single operation"
+      },
+      "ConfirmUploadRequest": {
+        "required": ["checksum", "tempPath"],
+        "type": "object",
+        "properties": {
+          "tempPath": {
+            "type": "string",
+            "description": "The storage path/object name returned by the presigned URL API. Used to locate the file in temporary storage. Maximum 1000 characters.",
+            "example": "temp/uploads/images/2025/12/a1b2c3d4-e5f6-7890-1234-567890ebadf_my_image.png"
+          },
+          "checksum": {
+            "type": "string",
+            "description": "Optional SHA-256 checksum provided by the client to verify file integrity after upload. Maximum 255 characters.",
+            "example": "e3b0b855"
+          }
+        },
+        "description": "Request to confirm a successful file upload to temporary storage"
+      },
+      "BusinessApiResponseFileDto": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean", "description": "Result" },
+          "code": { "type": "string", "description": "Code" },
+          "data": { "$ref": "#/components/schemas/FileDto" },
+          "message": { "type": "string", "description": "Message" }
+        },
+        "description": "Business Api Response"
+      },
+      "FileDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "ID", "format": "uuid" },
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time"
+          },
+          "createdBy": { "type": "string", "description": "Created by" },
+          "version": {
+            "type": "integer",
+            "description": "Version",
+            "format": "int64"
+          },
+          "fileName": { "type": "string", "description": "File name" },
+          "fileType": { "type": "string", "description": "File type" },
+          "publicUrl": { "type": "string", "description": "Public URL" },
+          "isSystem": { "type": "boolean", "description": "Is system" },
+          "tenantId": { "type": "string", "description": "Tenant ID" }
+        },
+        "description": "File Admin DTO"
+      },
+      "ConfirmUploadBatchRequest": {
+        "required": ["items"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array",
+            "description": "List of individual file confirmation requests. Minimum 1 and maximum 10 items per request.",
+            "items": { "$ref": "#/components/schemas/ConfirmUploadRequest" }
+          }
+        },
+        "description": "Request to confirm multiple file uploads in a single operation"
+      },
+      "BusinessApiResponseListFileDto": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean", "description": "Result" },
+          "code": { "type": "string", "description": "Code" },
+          "data": {
+            "type": "array",
+            "description": "Data",
+            "items": { "$ref": "#/components/schemas/FileDto" }
+          },
+          "message": { "type": "string", "description": "Message" }
+        },
+        "description": "Business Api Response"
+      },
+      "CreateTenantAdminRequest": {
+        "required": ["code", "description"],
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^[a-z0-9-]+$",
+            "type": "string",
+            "description": "Unique alphanumeric code for the tenant. Used for subdomain resolution. Allowed characters: lowercase letters, numbers, and hyphens. Maximum 255 characters.",
+            "example": "fit"
+          },
+          "description": {
+            "type": "string",
+            "description": "Display name or full title of the tenant organization. Maximum 255 characters.",
+            "example": "Faculty of Information Technology"
+          }
+        },
+        "description": "Request to register a new tenant organization in the system"
+      },
+      "UpdateTenantStatusRequest": {
+        "required": ["status"],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "The new operational status for the tenant. Required to control tenant access system-wide.",
+            "example": "1",
+            "enum": ["1", "0", "-1"]
+          }
+        },
+        "description": "Request to update the operational status of a tenant (e.g. ACTIVE, LOCKED)"
+      },
+      "UpdateTenantRateLimitRequest": {
+        "type": "object",
+        "properties": {
+          "rateLimitQuota": {
+            "type": "integer",
+            "description": "Maximum allowed requests per second for this tenant. Minimum 1.",
+            "format": "int32",
+            "example": 100
+          }
+        },
+        "description": "Request to update the API rate limit quota for a specific tenant"
+      },
+      "CreateTagRequest": {
+        "required": ["name", "slug"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique name of the tag. Maximum 255 characters.",
+            "example": "Technology"
+          },
+          "slug": {
+            "pattern": "^[a-z0-9-]+$",
+            "type": "string",
+            "description": "Unique slug of the tag. Must be alphanumeric (hyphens allowed). Maximum 255 characters.",
+            "example": "technology"
+          }
+        },
+        "description": "Request to create a new tag"
+      },
+      "CreatePostRequest": {
+        "required": ["allowCloning", "contentFormat", "slug", "title"],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the post. Maximum 1024 characters.",
+            "example": "Getting Started with Spring Boot"
+          },
+          "slug": {
+            "pattern": "^[a-z0-9-]+$",
+            "type": "string",
+            "description": "Unique slug of the post. Must be alphanumeric (hyphens allowed). Maximum 1024 characters.",
+            "example": "getting-started-with-spring-boot"
+          },
+          "description": {
+            "type": "string",
+            "description": "Short description or sapo. Maximum 2048 characters. Can be null.",
+            "example": "A comprehensive guide to Spring Boot."
+          },
+          "content": {
+            "type": "string",
+            "description": "Main content of the post. Stored as TEXT.",
+            "example": "<h1>Hello World</h1>..."
+          },
+          "contentFormat": {
+            "type": "string",
+            "description": "Format of the content.",
+            "example": "0",
+            "enum": ["0", "1", "2"]
+          },
+          "allowCloning": {
+            "type": "boolean",
+            "description": "Allow other units to clone this post.",
+            "example": false
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "description": "URL of the cover image. Maximum 2048 characters. Can be null.",
+            "example": "https://minio.example.com/uploads/cover.jpg"
+          },
+          "photoCredit": {
+            "type": "string",
+            "description": "Photo Credit for the cover image.",
+            "example": "John Doe"
+          },
+          "metaTitle": {
+            "type": "string",
+            "description": "SEO Meta Title.",
+            "example": "HCMUTE Guide"
+          },
+          "metaDescription": {
+            "type": "string",
+            "description": "SEO Meta Description.",
+            "example": "Best guide for students."
+          },
+          "mediaMetadata": {
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array",
+            "description": "Metadata for associated media files. Minimum 0 and maximum 10 file per request.",
+            "items": { "$ref": "#/components/schemas/MediaMetadataRequest" }
+          },
+          "categoryIds": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "description": "List of Category IDs. Can be empty for cloned posts. Minimum 0 and maximum 100 IDs per request.",
+            "items": {
+              "type": "string",
+              "description": "List of Category IDs. Can be empty for cloned posts. Minimum 0 and maximum 100 IDs per request.",
+              "format": "uuid"
+            }
+          },
+          "tagIds": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "description": "List of Tag IDs. Minimum 0 and maximum 10 IDs per request.",
+            "items": {
+              "type": "string",
+              "description": "List of Tag IDs. Minimum 0 and maximum 10 IDs per request.",
+              "format": "uuid"
+            }
+          }
+        },
+        "description": "Request to create a new post"
+      },
+      "AssignReviewersRequest": {
+        "required": ["level", "userIds"],
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "description": "List of User IDs to be assigned as reviewers. Minimum 1 and maximum 100 IDs per request.",
+            "items": {
+              "type": "string",
+              "description": "List of User IDs to be assigned as reviewers. Minimum 1 and maximum 100 IDs per request.",
+              "format": "uuid"
+            }
+          },
+          "level": {
+            "type": "string",
+            "description": "Level of review (EDITOR or LEADER)",
+            "example": "EDITOR",
+            "enum": ["0", "1", "2", "3", "4", "5"]
+          }
+        },
+        "description": "Request to assign reviewers to a post"
+      },
+      "RejectPostRequest": {
+        "required": ["comment", "version"],
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "description": "Rejection reason",
+            "example": "Content contains sensitive information."
+          },
+          "version": {
+            "type": "integer",
+            "description": "Current version for optimistic locking. Minimum 0.",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Request to reject a post"
+      },
+      "ApprovePostRequest": {
+        "required": ["comment", "version"],
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "description": "Rejection reason",
+            "example": "Content looks good, approved."
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "Scheduled publication date. Only applicable for ADMIN level approval. Must be in the future.",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Current version for optimistic locking. Minimum 0.",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Request to approve a post"
+      },
+      "CloneCrossTenantRequest": {
+        "required": ["sourcePostId", "sourceTenantId"],
+        "type": "object",
+        "properties": {
+          "sourcePostId": {
+            "type": "string",
+            "description": "ID of the source post in the other tenant",
+            "format": "uuid"
+          },
+          "sourceTenantId": {
+            "type": "string",
+            "description": "Code of the source tenant (e.g., 'fit', 'eco')"
+          }
+        },
+        "description": "Request to clone a post from another tenant"
+      },
+      "RejectPostPromotionRequest": {
+        "required": ["adminComment"],
+        "type": "object",
+        "properties": {
+          "adminComment": {
+            "type": "string",
+            "description": "Rejection reason",
+            "example": "Content not suitable for homepage."
+          }
+        },
+        "description": "Request to reject a promotion"
+      },
+      "ApprovePostPromotionRequest": {
+        "type": "object",
+        "properties": {
+          "adminComment": {
+            "type": "string",
+            "description": "Admin comment or feedback",
+            "example": "Approved for homepage."
+          }
+        },
+        "description": "Request to approve a promotion"
+      },
+      "CreatePermissionAdminRequest": {
+        "required": ["code", "resource"],
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "description": "The target resource category (e.g. account, file, tenant). Must be alphanumeric (underscores allowed). Maximum 255 characters.",
+            "example": "account"
+          },
+          "code": {
+            "pattern": "^[a-zA-Z0-9_:-]+$",
+            "type": "string",
+            "description": "Unique permission code following the 'resource:action:scope' pattern. Allowed characters: alphanumeric, underscores, hyphens, and colons. Maximum 255 characters.",
+            "example": "account:get:any"
+          },
+          "description": {
+            "type": "string",
+            "description": "Brief explanation of what this permission allows. Maximum 1000 characters. Can be null.",
+            "example": "Get any account"
+          }
+        },
+        "description": "Request to create a new fine-grained system permission"
+      },
+      "CreateGroupAdminRequest": {
+        "required": ["code", "groupName"],
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^[a-zA-Z0-9_:-]+$",
+            "type": "string",
+            "description": "Unique code of the group. Must be alphanumeric (underscores/hyphens allowed). Maximum 50 characters.",
+            "example": "admin"
+          },
+          "groupName": {
+            "type": "string",
+            "description": "Unique name of the group. Must be alphanumeric (underscores allowed). Maximum 255 characters.",
+            "example": "Admin"
+          },
+          "description": {
+            "type": "string",
+            "description": "Detailed explanation of the group's purpose. Maximum 1000 characters. Can be null.",
+            "example": "Group for admin"
+          }
+        },
+        "description": "Request to create a new user group for role-based access control"
+      },
+      "CreateGroupTemplateRequest": {
+        "required": ["configJson", "isDefault", "templateName"],
+        "type": "object",
+        "properties": {
+          "templateName": {
+            "type": "string",
+            "description": "Template name",
+            "example": "Standard Faculty Template"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description",
+            "example": "Template for new faculties"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Is default template",
+            "example": false
+          },
+          "configJson": {
+            "type": "array",
+            "description": "Configuration JSON",
+            "items": { "$ref": "#/components/schemas/GroupConfigDto" }
+          }
+        },
+        "description": "Request to create a new group template"
+      },
+      "GroupConfigDto": {
+        "required": ["code", "description", "name", "permissions"],
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^[a-zA-Z0-9_:-]+$",
+            "type": "string",
+            "description": "Unique code of the group. Must be alphanumeric (underscores/hyphens allowed). Maximum 50 characters.",
+            "example": "admin"
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique name of the group. Must be alphanumeric (underscores allowed). Maximum 255 characters.",
+            "example": "Admin"
+          },
+          "description": {
+            "type": "string",
+            "description": "Detailed explanation of the group's purpose. Maximum 1000 characters. Can be null.",
+            "example": "Group for admin"
+          },
+          "permissions": {
+            "type": "array",
+            "description": "List of permissions assigned to the group",
+            "items": {
+              "type": "string",
+              "description": "List of permissions assigned to the group"
+            }
+          }
+        },
+        "description": "Configuration JSON"
+      },
+      "UploadFileAdminRequest": {
+        "required": ["files"],
+        "type": "object",
+        "properties": {
+          "files": {
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array",
+            "description": "List of multipart files to be uploaded. Minimum 1 and maximum 10 files per request.",
+            "items": { "type": "string", "format": "binary" }
+          }
+        },
+        "description": "Request for admin to upload multiple files directly via multipart streaming"
+      },
+      "CreateCategoryRequest": {
+        "required": ["name", "slug"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique name of the category. Maximum 255 characters.",
+            "example": "News"
+          },
+          "slug": {
+            "pattern": "^[a-z0-9-]+$",
+            "type": "string",
+            "description": "Unique slug of the category. Must be alphanumeric (hyphens allowed). Maximum 255 characters.",
+            "example": "news"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the category. Maximum 1024 characters. Can be null.",
+            "example": "General news category"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Parent Category ID. Can be null.",
+            "format": "uuid",
+            "example": "019acfd7-686e-bf02-e162-0e8abe4f5283"
+          }
+        },
+        "description": "Request to create a new category"
+      },
+      "RefreshTokenRequest": {
+        "required": ["refreshToken"],
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "The long-lived refresh token issued during login or previous refresh. Maximum 2048 characters.",
+            "example": "aBcDxy"
+          }
+        },
+        "description": "Request to obtain a new access token using a valid refresh token"
+      },
+      "AuthenticationDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": { "type": "string", "description": "Access token" },
+          "refreshToken": { "type": "string", "description": "Refresh token" },
+          "mfaRequired": {
+            "type": "boolean",
+            "description": "Flag indicating if MFA is required"
+          }
+        },
+        "description": "Authentication DTO"
+      },
+      "BusinessApiResponseAuthenticationDto": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean", "description": "Result" },
+          "code": { "type": "string", "description": "Code" },
+          "data": { "$ref": "#/components/schemas/AuthenticationDto" },
+          "message": { "type": "string", "description": "Message" }
+        },
+        "description": "Business Api Response"
+      },
+      "ExchangeTokenRequest": {
+        "required": ["code", "codeVerifier"],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Authorization code is required. Maximum 1024 characters.",
+            "example": "abcXYZ"
+          },
+          "codeVerifier": {
+            "type": "string",
+            "description": "Code verifier is required. Maximum 255 characters.",
+            "example": "abcXYZ"
+          }
+        }
+      },
+      "UpdateGroupsInUserRequest": {
+        "required": ["groupIds", "version"],
+        "type": "object",
+        "properties": {
+          "groupIds": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "description": "List of unique group IDs to be assigned to the user. Minimum 1 and maximum 100 items per request.",
+            "items": {
+              "type": "string",
+              "description": "List of unique group IDs to be assigned to the user. Minimum 1 and maximum 100 items per request.",
+              "format": "uuid"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "description": "Current version of the account entity. Used for optimistic locking to ensure data consistency during group assignment. Minimum 0.",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Request to synchronize the list of groups assigned to a specific user account"
+      },
+      "UpdateUserStatusAdminRequest": {
+        "required": ["status"],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "The new administrative status for the account. Required to control user access system-wide.",
+            "example": "1",
+            "enum": ["1", "0", "-1"]
+          }
+        },
+        "description": "Request to update the administrative status of a user account (e.g. ACTIVE, BLOCKED)"
+      },
+      "UpdateTenantAdminRequest": {
+        "required": ["description", "version"],
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Updated display name or title for the tenant organization. Maximum 255 characters.",
+            "example": "Faculty of Information Technology"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Current version of the tenant entity. Used for optimistic locking to ensure data integrity during updates. Minimum 0.",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Request to update the display description of an existing tenant"
+      },
+      "UpdatePermissionAdminRequest": {
+        "required": ["resource", "version"],
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "description": "Updated resource category for the permission. Must be alphanumeric (underscores allowed). Maximum 255 characters.",
+            "example": "account"
+          },
+          "description": {
+            "type": "string",
+            "description": "Updated description for the permission. Maximum 1000 characters. Can be null.",
+            "example": "Get a account"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Current version of the permission entity. Used for optimistic locking to prevent concurrent overwrite errors. Minimum 0.",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Request to update the resource category or description of an existing permission"
+      },
+      "ChangePermissionStatusRequest": {
+        "required": ["status"],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "New status of the permission.",
+            "example": "ACTIVE",
+            "enum": ["1", "0"]
+          }
+        },
+        "description": "Request to change permission status"
+      },
+      "UpdatePermissionsInGroupsRequest": {
+        "required": ["permissionIds", "version"],
+        "type": "object",
+        "properties": {
+          "permissionIds": {
+            "maxItems": 200,
+            "minItems": 1,
+            "type": "array",
+            "description": "List of unique permission IDs to be linked to this group. Minimum 1 and maximum 200 IDs per request.",
+            "items": {
+              "type": "string",
+              "description": "List of unique permission IDs to be linked to this group. Minimum 1 and maximum 200 IDs per request.",
+              "format": "uuid"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "description": "Current version of the group entity. Used for optimistic locking to ensure data consistency. Minimum 0.",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Request to synchronize permissions assigned to a specific user group"
+      },
+      "ChangeGroupStatusRequest": {
+        "required": ["status"],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "New status of the group.",
+            "example": "ACTIVE",
+            "enum": ["1", "0"]
+          }
+        },
+        "description": "Request to change group status"
+      },
+      "UpdateGroupTemplateRequest": {
+        "required": ["configJson", "templateName", "version"],
+        "type": "object",
+        "properties": {
+          "templateName": {
+            "type": "string",
+            "description": "Template name",
+            "example": "Standard Faculty Template"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description",
+            "example": "Template for new faculties"
+          },
+          "configJson": {
+            "type": "array",
+            "description": "Configuration JSON",
+            "items": { "$ref": "#/components/schemas/GroupConfigDto" }
+          },
+          "version": {
+            "type": "integer",
+            "description": "Current version of the group template entity in the database. Used to prevent race conditions via optimistic locking. Minimum 0.",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Request to update an existing group template"
+      },
+      "AccountDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "ID", "format": "uuid" },
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time"
+          },
+          "createdBy": { "type": "string", "description": "Created by" },
+          "version": {
+            "type": "integer",
+            "description": "Version",
+            "format": "int64"
+          },
+          "username": { "type": "string", "description": "Username" },
+          "email": { "type": "string", "description": "Email" },
+          "status": {
+            "type": "string",
+            "description": "Status",
+            "enum": ["1", "0", "-1"]
+          },
+          "isSystem": { "type": "boolean", "description": "Is system" },
+          "groups": {
+            "type": "array",
+            "description": "Group",
+            "items": { "$ref": "#/components/schemas/GroupDto" }
+          },
+          "tenantId": { "type": "string", "description": "Tenant ID" }
+        },
+        "description": "Account DTO"
+      },
+      "BusinessApiResponseUserDto": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean", "description": "Result" },
+          "code": { "type": "string", "description": "Code" },
+          "data": { "$ref": "#/components/schemas/UserDto" },
+          "message": { "type": "string", "description": "Message" }
+        },
+        "description": "Business Api Response"
+      },
+      "GroupDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "ID", "format": "uuid" },
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time"
+          },
+          "createdBy": { "type": "string", "description": "Created by" },
+          "version": {
+            "type": "integer",
+            "description": "Version",
+            "format": "int64"
+          },
+          "code": { "type": "string", "description": "Group code" },
+          "groupName": { "type": "string", "description": "Group name" },
+          "description": { "type": "string", "description": "Description" },
+          "isSystem": { "type": "boolean", "description": "Is system" },
+          "permissions": {
+            "type": "array",
+            "description": "Permissions",
+            "items": { "$ref": "#/components/schemas/PermissionDto" }
+          },
+          "tenantId": { "type": "string", "description": "Tenant ID" }
+        },
+        "description": "Group DTO"
+      },
+      "PermissionDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "ID", "format": "uuid" },
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time"
+          },
+          "createdBy": { "type": "string", "description": "Created by" },
+          "version": {
+            "type": "integer",
+            "description": "Version",
+            "format": "int64"
+          },
+          "Resource": { "type": "string" },
+          "Code": { "type": "string" },
+          "Description": { "type": "string" }
+        },
+        "description": "Permission DTO"
+      },
+      "UserDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "ID", "format": "uuid" },
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time"
+          },
+          "createdBy": { "type": "string", "description": "Created by" },
+          "version": {
+            "type": "integer",
+            "description": "Version",
+            "format": "int64"
+          },
+          "account": { "$ref": "#/components/schemas/AccountDto" },
+          "fullName": { "type": "string", "description": "Full name" },
+          "avatarUrl": { "type": "string", "description": "Avatar URL" }
+        },
+        "description": "User DTO"
+      },
+      "SpecificationTag": { "type": "object" },
+      "TagCriteria": {
+        "type": "object",
+        "properties": {
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time",
+            "example": "2023-01-01T00:00:00Z"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Tag name",
+            "example": "Spring Boot"
+          },
+          "slug": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Tag slug",
+            "example": "spring-boot"
+          },
+          "specification": { "$ref": "#/components/schemas/SpecificationTag" },
+          "baseSpecification": {
+            "$ref": "#/components/schemas/SpecificationTag"
+          }
+        }
+      },
+      "Pageable": {
+        "type": "object",
+        "properties": {
+          "page": { "minimum": 0, "type": "integer", "format": "int32" },
+          "size": { "minimum": 1, "type": "integer", "format": "int32" },
+          "sort": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "TagDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "ID", "format": "uuid" },
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time"
+          },
+          "createdBy": { "type": "string", "description": "Created by" },
+          "version": {
+            "type": "integer",
+            "description": "Version",
+            "format": "int64"
+          },
+          "name": { "type": "string", "description": "Tag name" },
+          "slug": { "type": "string", "description": "Tag slug" },
+          "tenantId": { "type": "string", "description": "Tenant ID" }
+        },
+        "description": "Tag DTO"
+      },
+      "PostCriteria": {
+        "type": "object",
+        "properties": {
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time",
+            "example": "2023-01-01T00:00:00Z"
+          },
+          "title": {
+            "maxLength": 1024,
+            "minLength": 0,
+            "type": "string",
+            "description": "Post title",
+            "example": "Welcome to HCMUTE"
+          },
+          "status": {
+            "type": "string",
+            "description": "Post status",
+            "example": "PUBLISHED",
+            "enum": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11"
+            ]
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Category ID",
+            "format": "uuid"
+          },
+          "tagId": {
+            "type": "string",
+            "description": "Tag ID",
+            "format": "uuid"
+          },
+          "authorId": { "type": "string", "format": "uuid" },
+          "specification": { "$ref": "#/components/schemas/SpecificationPost" },
+          "baseSpecification": {
+            "$ref": "#/components/schemas/SpecificationPost"
+          }
+        }
+      },
+      "SpecificationPost": { "type": "object" },
+      "KeysetPaginationDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "description": "List of content",
+            "items": { "type": "object", "description": "List of content" }
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Cursor for the next page"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Indicates if there are more records"
+          }
+        },
+        "description": "Cursor-based Pagination Response (Infinite Scroll)"
+      },
+      "CategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "ID", "format": "uuid" },
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time"
+          },
+          "createdBy": { "type": "string", "description": "Created by" },
+          "version": {
+            "type": "integer",
+            "description": "Version",
+            "format": "int64"
+          },
+          "name": { "type": "string", "description": "Category name" },
+          "slug": { "type": "string", "description": "Category slug" },
+          "description": { "type": "string", "description": "Description" },
+          "parentId": {
+            "type": "string",
+            "description": "Parent Category ID",
+            "format": "uuid"
+          },
+          "tenantId": { "type": "string", "description": "Tenant ID" }
+        },
+        "description": "Category DTO"
+      },
+      "PostAuthorDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "User ID of the author",
+            "format": "uuid",
+            "example": "019acfd7-686c-bf02-e162-0e8abe4f5283"
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Full name of the author",
+            "example": "Nguyen Van A"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "description": "Avatar URL of the author",
+            "example": "https://example.com/avatar.jpg"
+          },
+          "authorType": {
+            "type": "string",
+            "description": "Role of the author in this post",
+            "example": "OWNER",
+            "enum": ["0", "1"]
+          }
+        },
+        "description": "Post Author DTO"
+      },
+      "PostDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "ID", "format": "uuid" },
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time"
+          },
+          "createdBy": { "type": "string", "description": "Created by" },
+          "version": {
+            "type": "integer",
+            "description": "Version",
+            "format": "int64"
+          },
+          "title": { "type": "string", "description": "Post title" },
+          "slug": { "type": "string", "description": "Post slug" },
+          "coverImageUrl": {
+            "type": "string",
+            "description": "Cover Image URL"
+          },
+          "photoCredit": {
+            "type": "string",
+            "description": "Photo Credit for the cover image"
+          },
+          "metaTitle": { "type": "string", "description": "SEO Meta Title" },
+          "metaDescription": {
+            "type": "string",
+            "description": "SEO Meta Description"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current Status",
+            "enum": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11"
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "Published At",
+            "format": "date-time"
+          },
+          "viewCount": {
+            "type": "integer",
+            "description": "View Count",
+            "format": "int64"
+          },
+          "authorId": {
+            "type": "string",
+            "description": "Primary Author ID (Owner)",
+            "format": "uuid"
+          },
+          "authors": {
+            "type": "array",
+            "description": "List of all authors",
+            "items": { "$ref": "#/components/schemas/PostAuthorDto" }
+          },
+          "reviewers": {
+            "type": "array",
+            "description": "List of all reviewers",
+            "items": { "$ref": "#/components/schemas/PostReviewerDto" }
+          },
+          "tenantId": { "type": "string", "description": "Tenant ID" },
+          "allowCloning": {
+            "type": "boolean",
+            "description": "Allow other units to clone this post"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description/Sapo (Detail only)"
+          },
+          "content": {
+            "type": "string",
+            "description": "Content (Detail only)"
+          },
+          "contentFormat": {
+            "type": "string",
+            "description": "Content Format (Detail only)",
+            "enum": ["0", "1", "2"]
+          },
+          "categories": {
+            "type": "array",
+            "description": "Categories (Detail only)",
+            "items": { "$ref": "#/components/schemas/CategoryDto" }
+          },
+          "tags": {
+            "type": "array",
+            "description": "Tags (Detail only)",
+            "items": { "$ref": "#/components/schemas/TagDto" }
+          }
+        },
+        "description": "Post DTO"
+      },
+      "PostReviewerDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "User ID of the reviewer",
+            "format": "uuid",
+            "example": "019acfd7-686c-bf02-e162-0e8abe4f5283"
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Full name of the reviewer",
+            "example": "Nguyen Van B"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "description": "Avatar URL of the reviewer",
+            "example": "https://example.com/avatar2.jpg"
+          },
+          "reviewLevel": {
+            "type": "string",
+            "description": "Assigned review level",
+            "example": "EDITOR",
+            "enum": ["0", "1", "2", "3", "4", "5"]
+          },
+          "status": {
+            "type": "string",
+            "description": "Current review status of this user",
+            "example": "PENDING",
+            "enum": ["0", "1", "2"]
+          }
+        },
+        "description": "Post Reviewer DTO"
+      },
+      "CategoryCriteria": {
+        "type": "object",
+        "properties": {
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time",
+            "example": "2023-01-01T00:00:00Z"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Category name",
+            "example": "News"
+          },
+          "slug": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Category slug",
+            "example": "news"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Parent Category ID",
+            "format": "uuid"
+          },
+          "specification": {
+            "$ref": "#/components/schemas/SpecificationCategory"
+          },
+          "baseSpecification": {
+            "$ref": "#/components/schemas/SpecificationCategory"
+          }
+        }
+      },
+      "SpecificationCategory": { "type": "object" },
+      "SpecificationUser": { "type": "object" },
+      "UserCriteria": {
+        "type": "object",
+        "properties": {
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time",
+            "example": "2023-01-01T00:00:00Z"
+          },
+          "username": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Username",
+            "example": "john_doe"
+          },
+          "email": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Email",
+            "example": "user@example.com"
+          },
+          "status": {
+            "type": "string",
+            "description": "status",
+            "example": "1",
+            "enum": ["1", "0", "-1"]
+          },
+          "fullName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Full name",
+            "example": "John Doe"
+          },
+          "specification": { "$ref": "#/components/schemas/SpecificationUser" },
+          "baseSpecification": {
+            "$ref": "#/components/schemas/SpecificationUser"
+          }
+        }
+      },
+      "SpecificationTenant": { "type": "object" },
+      "TenantCriteria": {
+        "type": "object",
+        "properties": {
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time",
+            "example": "2023-01-01T00:00:00Z"
+          },
+          "code": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Code",
+            "example": "fit"
+          },
+          "status": {
+            "type": "string",
+            "description": "Status",
+            "example": "1",
+            "enum": ["1", "0", "-1"]
+          },
+          "specification": {
+            "$ref": "#/components/schemas/SpecificationTenant"
+          },
+          "baseSpecification": {
+            "$ref": "#/components/schemas/SpecificationTenant"
+          }
+        }
+      },
+      "TenantDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "ID", "format": "uuid" },
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time"
+          },
+          "createdBy": { "type": "string", "description": "Created by" },
+          "version": {
+            "type": "integer",
+            "description": "Version",
+            "format": "int64"
+          },
+          "code": { "type": "string", "description": "Code" },
+          "description": { "type": "string", "description": "Description" },
+          "status": {
+            "type": "string",
+            "description": "Status",
+            "enum": ["1", "0", "-1"]
+          }
+        },
+        "description": "Tenant DTO"
+      },
+      "PostPromotionCriteria": {
+        "type": "object",
+        "properties": {
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time",
+            "example": "2023-01-01T00:00:00Z"
+          },
+          "sourcePostId": {
+            "type": "string",
+            "description": "Source post ID",
+            "format": "uuid"
+          },
+          "sourceTenantId": {
+            "type": "string",
+            "description": "Source tenant ID",
+            "example": "fit"
+          },
+          "requesterId": {
+            "type": "string",
+            "description": "Requester ID",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "description": "Promotion status",
+            "example": "1",
+            "enum": ["0", "1", "2"]
+          },
+          "specification": {
+            "$ref": "#/components/schemas/SpecificationPostPromotion"
+          },
+          "baseSpecification": {
+            "$ref": "#/components/schemas/SpecificationPostPromotion"
+          }
+        }
+      },
+      "SpecificationPostPromotion": { "type": "object" },
+      "PaginationDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "description": "Content list",
+            "items": { "type": "object", "description": "Content list" }
+          },
+          "totalElements": {
+            "type": "integer",
+            "description": "Total elements",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Total pages",
+            "format": "int32"
+          }
+        },
+        "description": "Pagination DTO (Offset-based)"
+      },
+      "PostPromotionDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "ID", "format": "uuid" },
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time"
+          },
+          "createdBy": { "type": "string", "description": "Created by" },
+          "version": {
+            "type": "integer",
+            "description": "Version",
+            "format": "int64"
+          },
+          "sourcePostId": {
+            "type": "string",
+            "description": "ID of the source post",
+            "format": "uuid"
+          },
+          "sourceTenantId": {
+            "type": "string",
+            "description": "ID of the source tenant"
+          },
+          "requesterId": {
+            "type": "string",
+            "description": "ID of the requester (Unit Admin)",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current status of the request",
+            "enum": ["0", "1", "2"]
+          },
+          "adminComment": { "type": "string", "description": "Admin comment" }
+        },
+        "description": "Post Promotion Request DTO"
+      },
+      "PermissionCriteria": {
+        "type": "object",
+        "properties": {
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time",
+            "example": "2023-01-01T00:00:00Z"
+          },
+          "resource": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Resource",
+            "example": "user"
+          },
+          "code": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Code",
+            "example": "READ_USER"
+          },
+          "status": {
+            "type": "string",
+            "description": "Permission status",
+            "example": "ACTIVE",
+            "enum": ["1", "0"]
+          },
+          "specification": {
+            "$ref": "#/components/schemas/SpecificationPermission"
+          },
+          "baseSpecification": {
+            "$ref": "#/components/schemas/SpecificationPermission"
+          }
+        }
+      },
+      "SpecificationPermission": { "type": "object" },
+      "BusinessApiResponsePaginationDtoPermissionDto": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean", "description": "Result" },
+          "code": { "type": "string", "description": "Code" },
+          "data": { "$ref": "#/components/schemas/PaginationDtoPermissionDto" },
+          "message": { "type": "string", "description": "Message" }
+        },
+        "description": "Business Api Response"
+      },
+      "PaginationDtoPermissionDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "description": "Content list",
+            "items": { "$ref": "#/components/schemas/PermissionDto" }
+          },
+          "totalElements": {
+            "type": "integer",
+            "description": "Total elements",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Total pages",
+            "format": "int32"
+          }
+        },
+        "description": "Pagination DTO (Offset-based)"
+      },
+      "BusinessApiResponsePermissionDto": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean", "description": "Result" },
+          "code": { "type": "string", "description": "Code" },
+          "data": { "$ref": "#/components/schemas/PermissionDto" },
+          "message": { "type": "string", "description": "Message" }
+        },
+        "description": "Business Api Response"
+      },
+      "GroupCriteria": {
+        "type": "object",
+        "properties": {
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time",
+            "example": "2023-01-01T00:00:00Z"
+          },
+          "code": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Group code",
+            "example": "USER"
+          },
+          "groupName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Group name",
+            "example": "User Group"
+          },
+          "status": {
+            "type": "string",
+            "description": "Group status",
+            "example": "ACTIVE",
+            "enum": ["1", "0"]
+          },
+          "specification": {
+            "$ref": "#/components/schemas/SpecificationGroup"
+          },
+          "baseSpecification": {
+            "$ref": "#/components/schemas/SpecificationGroup"
+          }
+        }
+      },
+      "SpecificationGroup": { "type": "object" },
+      "BusinessApiResponsePaginationDtoGroupTemplateDto": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean", "description": "Result" },
+          "code": { "type": "string", "description": "Code" },
+          "data": {
+            "$ref": "#/components/schemas/PaginationDtoGroupTemplateDto"
+          },
+          "message": { "type": "string", "description": "Message" }
+        },
+        "description": "Business Api Response"
+      },
+      "GroupTemplateDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "ID", "format": "uuid" },
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time"
+          },
+          "createdBy": { "type": "string", "description": "Created by" },
+          "version": {
+            "type": "integer",
+            "description": "Version",
+            "format": "int64"
+          },
+          "templateName": { "type": "string", "description": "Template name" },
+          "description": { "type": "string", "description": "Description" },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Is default template"
+          },
+          "configJson": {
+            "type": "array",
+            "description": "Configuration JSON (List of groups and permissions)",
+            "items": { "$ref": "#/components/schemas/GroupConfigDto" }
+          }
+        },
+        "description": "Group Template DTO"
+      },
+      "PaginationDtoGroupTemplateDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "description": "Content list",
+            "items": { "$ref": "#/components/schemas/GroupTemplateDto" }
+          },
+          "totalElements": {
+            "type": "integer",
+            "description": "Total elements",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Total pages",
+            "format": "int32"
+          }
+        },
+        "description": "Pagination DTO (Offset-based)"
+      },
+      "BusinessApiResponseGroupTemplateDto": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "boolean", "description": "Result" },
+          "code": { "type": "string", "description": "Code" },
+          "data": { "$ref": "#/components/schemas/GroupTemplateDto" },
+          "message": { "type": "string", "description": "Message" }
+        },
+        "description": "Business Api Response"
+      },
+      "FileCriteria": {
+        "type": "object",
+        "properties": {
+          "createdDate": {
+            "type": "string",
+            "description": "Created date",
+            "format": "date-time",
+            "example": "2023-01-01T00:00:00Z"
+          },
+          "fileName": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": "string",
+            "description": "File name",
+            "example": "file.jpg"
+          },
+          "scope": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Scope",
+            "example": "public"
+          },
+          "specification": { "$ref": "#/components/schemas/SpecificationFile" },
+          "baseSpecification": {
+            "$ref": "#/components/schemas/SpecificationFile"
+          }
+        }
+      },
+      "SpecificationFile": { "type": "object" }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "name": "bearerAuth",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
